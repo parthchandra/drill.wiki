@@ -33,10 +33,10 @@ We observe that when the cache is cold, Drill achieved a thruput of only 268 MB/
 ##4.1 Optimizing disk accesses
 A characteristic of the Parquet reader is the following read pattern -
 
-`Seek to offset where a column chunk begins.
-`Repeat until column is read
-`Read byte by byte until page header is read.
-`Read Page data (by default in Drill, the page size is a maximum of 1 MB)
+`Seek to offset where a column chunk begins.`
+`Repeat until column is read`
+`Read byte by byte until page header is read.`
+`Read Page data (by default in Drill, the page size is a maximum of 1 MB)`
 
 This read pattern is essentially sequential but suboptimal, since many small reads are done followed by a larger read. This can lead to the file system not caching data effectively and can also prevent the file system from reading ahead as it would for a sequential read.
 Experimentally, we saw that by increasing the page size of the Parquet file, we would get better read speeds which indicates that we could get better read performance if the file system does larger sequential reads.
@@ -51,11 +51,11 @@ This call will be made optional. For underlying implementations that do not have
 ##4.2 Pipelining
 The existing ParquetRecordReader reads all the columns for a file in a single thread, reading a page from a column at a time.
 
-`For every column
-`  Read Page
-` Decompress
-`   Decode
-`   Copy to Value Vector
+`For every column`
+`  Read Page`
+` Decompress`
+`   Decode`
+`   Copy to Value Vector`
 `Until Value vector is full or all data is read.
 
 This is illustrated in Figure 1 below:
@@ -91,34 +91,26 @@ org.apache.drill.exec.store.parquet.columnreaders.PageReader (referred to as Pag
 
 PageReader will also become asynchronous. At init time it will submit an asynchronous background task to the underlying thread pool. The background task will be implemented in the AsyncPageReader static nested class of PageReader and will implement the Callable interface. The call method will return a ReadStatus.
 
-`public class PageReader {
-` static class AsyncPageReader implements Callable{
-`   ...
-`   ReadStatus call() throws Exception {
-`     …
-`   }
-` }
-` static class ReadStatus{
-`   public long bytesRead;
-`   public int returnVal;
-`   public Exception e;
-`   public DrillBuf pageData;
-` }
-`}
+`public class PageReader {`
+` static class AsyncPageReader implements Callable{`
+`   ...`
+`   ReadStatus call() throws Exception {`
+`     …`
+`   }`
+` }`
+` static class ReadStatus{`
+`   public long bytesRead;`
+`   public int returnVal;`
+`   public Exception e;`
+`   public DrillBuf pageData;`
+` }`
+`}`
 
 Roughly:
 
 Parquet Reader Thread | Read thread
 --------------------- | -----------
->`   Submit page read task`
->`   While not end of data`
->`    Get page`
->`    Submit page read task`
->`    Decompress Decode ` |
->`    Read page header`
->`    Read page data bytes`
->`    Return page header+page data`
->`           or exception.`
+`   Submit page read task` <br>`   While not end of data` <br>`    Get page`<br>`    Submit page read task`<br>` Decompress Decode ` |`    Read page header`<br>`    Read page data bytes`<br>`    Return page header+page data`<br>` or exception.`
 ###5.1.3 Thread Pool
 The thread pool for the scan will be started at Drillbit startup time and accessed by PageReader through the operator context.
 ###5.1.4 Parallelized Column Reader
@@ -135,15 +127,11 @@ Note that we cannot submit column decoding tasks to the scan thread pool as thes
 ##5.2 APIs and Protocols
 The BufferingDirectBufInputStream class implements the API of InputStream [3], except the mark and reset functionality. Additionally, the following APIs are implemented.
 
-
+ | 
 ------|------
-|>`public BufferedDirectBufInputStream(InputStream in, BufferAllocator allocator, String id, long startOffset, long totalByteSize, int bufSize, boolean enableHints)`
->Creates a buffered Input stream that reads the underlying InputStream starting at startOffset, reads upto totalByteSize bytes and uses an internal buffer of bufSize bytes.
->enableHints will try to issue an fadvise call if available
-`int` | >`read(DrillBuf b)`
->Reads some number of bytes from the input stream and stores them into the DrillBuf buffer b.
-`int` | >`read(DrillBuf b, int off, int len)`
->Reads up to len bytes of data from the input stream into an array of bytes.
+|`public BufferedDirectBufInputStream(InputStream in, BufferAllocator allocator, String id, long startOffset, long totalByteSize, int bufSize, boolean enableHints)`<br> Creates a buffered Input stream that reads the underlying InputStream starting at startOffset, reads upto totalByteSize bytes and uses an internal buffer of bufSize bytes. <br> enableHints will try to issue an fadvise call if available
+`int` | `read(DrillBuf b)` <br>>Reads some number of bytes from the input stream and stores them into the DrillBuf buffer b.
+`int` | `read(DrillBuf b, int off, int len)` <br> Reads up to len bytes of data from the input stream into an array of bytes.
 ##5.3 Performance
 This entire feature is to improve Parquet reader performance. We expect to get  close to the 399 MB/sec achieved by the other readers for the case where the cache is cold. There should be no degradation in performance with the case where the data is already in the file system cache.
 Performance benchmarking should be done as part of this improvement.
@@ -183,9 +171,9 @@ Add unit tests
 The design of Parallelized Column Reader (section 5.1.4) may need more detail.  Any additional metrics that need to be tracked need to be added.
 
 #8 References
-[1]  https://parquet.apache.org/documentation/latest/
-[2] http://linux.die.net/man/2/posix_fadvise
-[3] https://docs.oracle.com/javase/7/docs/api/java/io/InputStream.html
+>[1] https://parquet.apache.org/documentation/latest/ 
+>[2] http://linux.die.net/man/2/posix_fadvise 
+>[3] https://docs.oracle.com/javase/7/docs/api/java/io/InputStream.html
 
 9 Document History
 
