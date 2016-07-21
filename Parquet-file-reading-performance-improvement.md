@@ -116,10 +116,10 @@ The thread pool for the scan will be started at Drillbit startup time and access
 ###5.1.4 Parallelized Column Reader
 `ParquetRecordReader` calls various methods from `ColumnReader` that implement decompressing, decoding, and copying to value vectors. These methods are called sequentially for each column and can easily be parallelized. It is hard to pipeline these though as the logic is rather intricately tied to maintaining the correct record count across all the columns.
 
-####5.1.4.2 Fixed length fields
+####5.1.4.1 Fixed length fields
 Fixed length fields are decoded by calling the `ColumnReader.processPages` method from the `ParquetRecordReader.readAllFixedFields` method. The `ParquetRecordReader.readAllFixedFields` method will be changed to submit `ColumnReader.processPages` tasks in parallel to a scan decoding thread pool. It will block until all `ColumnReader.processPages` tasks have completed.
 
-####5.1.4.3 Variable Length fields
+####5.1.4.2 Variable Length fields
 `ParquetRecordReeader` uses a `VarLengthBinaryReader` to read variable length columns.  The method `VarLengthBinaryReader.readFields` calls two methods `ColumnReader.determineSize` and `ColumnReader.readRecords` serially.  
 The `VarLengthBinaryReader.readFields` method will be changed to submit `ColumnReader.determineSize` and `ColumnReader.readRecords` in parallel to a scan decoding  thread pool.
 
