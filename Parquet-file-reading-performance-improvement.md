@@ -60,7 +60,7 @@ The existing ParquetRecordReader reads all the columns for a file in a single th
 
 This is illustrated in Figure 1 below:
 
-![Figure 1](https://drive.google.com/file/d/0B6CmYjIAywyCUW55TDFhNUxVQjg/view?usp=sharing)
+[[https://github.com/parthchandra/shared/blob/master/images/ParquetRecordReader-1.png|alt=Figure 1]]
 
 This implementation has a bottleneck where each disk operation (Read Page in Figure 1)  is followed by a time consuming Decode (actually a decompress+decode) and Copy  operation. This can clearly be improved by parallelizing the Read Page operation for each column. Additionally by making the Read Page operation asynchronous, we can pipeline the operation and the Decode and Read Page operations can run without waiting.
 
@@ -68,12 +68,12 @@ The pipelining can be implemented in two phases:
 ###4.2.1 Asynchronous Page Reader
 The first phase makes the ReadPage step asynchronous as this appears to be the bottleneck as illustrated in Figure 2 below. Note that in this phase the Decode Copy operation will still be in a single thread and will decode and copy data once column at a time.
 
-![Figure 2](https://drive.google.com/open?id=0B6CmYjIAywyCbDNRMjZQbklpOTQ)
+[[https://github.com/parthchandra/shared/blob/master/images/ParquetRecordReader-2.png|alt=Figure 2]]
 
 ###4.2.2 Parallel Column Reader
 We are splitting this into two phases so we are able to measure the improvement we see by parallelizing and pipeline just the disk operation.  The second phase is to parallelize the Decode + copy operation. This is trickier to implement as the threads need to be synchronised to fill the same number of records for every value vector.
 
-![Figure 3](https://drive.google.com/open?id=0B6CmYjIAywyCcG1NNGxYYldhNmM)
+[[https://github.com/parthchandra/shared/blob/master/images/ParquetRecordReader-3.png|alt=Figure 3]]
 
 ##4.3 Thread Pool
 To prevent excessive use of threads the implementation should use a thread pool.  This cannot be the same as the thread pool used to execute fragments as that can lead to excessive waiting by the scan threads which in turn will cause the downstream operators to wait.
