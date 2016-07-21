@@ -146,12 +146,16 @@ The number of threads created as part of a query’s execution increases and wit
 A second consideration is that the `BufferedInputStream` implementation will allocate an internal buffer to read and buffer data into. Based on experiments described in section 3, it would appear that 8 MB is good size for this buffer. However a large number of columns (say 300), can result in a large amount of memory (2.34 GB in this case) being pre-allocated. This could potentially lead to out-of-memory in conditions of high concurrency.
 ##5.7 Options and metrics
 ###5.7.1 Configurable Options
-The following options need to be made configurable for the Parquet Record reader -
- *Parquet scan thread pool size - This limits the size of the thread pool used by a single ParquetRecordReader.
- *Parquet scan buffering block size - This sets the default size of the read buffer.
+The following options need to be made configurable for the Parquet Record reader.
+
+* Parquet scan thread pool size - This limits the size of the thread pool used by a single ParquetRecordReader.
+* Parquet scan buffering block size - This sets the default size of the read buffer.
+
 ###5.7.2 Metrics
- *Parquet scan PageReader Wait Time - The total amount of time the PageReader was waiting to get data from an async read
- *More TBD
+
+* Parquet scan PageReader Wait Time - The total amount of time the PageReader was waiting to get data from an async read
+* More TBD
+
 ##5.8 Testing implications
 Asynchronous reading of page data can have issues if dictionary data is not read fully before data pages are read and decoded. Functional tests should be run for all Parquet data types especially dictionary encoded types and files with pages that are a mix of dictionary encoded and non-dictionary encoded.
 Any off by one errors in the buffering can cause data corruption. Functional tests should be run on files with data pages that are split on the boundary of the read buffer.
@@ -161,20 +165,23 @@ A new pool of scan threads will increase the number of execution threads. The si
 Since the implementation will use a buffering input stream, the memory requirement for the input streams can become much larger than it is presently.
 The biggest limitation is that in the pipeline, decompressing data has to be done at the level of (Parquet) page data. This can easily become the performance bottleneck and there is no way to overcome that. For every data set, as the page size is changed, there is a point at which the disk will not remain the bottleneck but the decompression will be the slowest process in the pipeline. There is no way at the moment of tuning this automatically and the system will have to be tuned manually to determine the best compression type and page size.
 #6 Implementation Plan
-Initial Experimentation - (outlined in the Background and Research section)
-Implement `BufferedDirectBufInputStream` and use that in `PageReader`
-Implement `AsynchronousPageReader`
-Run Benchmark
-Implement parallel ColumnReaders
-Run Benchmark
-Add unit tests
+1. Initial Experimentation - (outlined in the Background and Research section)
+2. Implement `BufferedDirectBufInputStream` and use that in `PageReader`
+3. Implement `AsynchronousPageReader`
+4. Run Benchmark
+5. Implement parallel ColumnReaders
+6. Run Benchmark
+7. Add unit tests
 #7 Open items
 The design of Parallelized Column Reader (section 5.1.4) may need more detail.  Any additional metrics that need to be tracked need to be added.
 
 #8 References
->[1] https://parquet.apache.org/documentation/latest/ 
->[2] http://linux.die.net/man/2/posix_fadvise 
->[3] https://docs.oracle.com/javase/7/docs/api/java/io/InputStream.html
+
+[1] https://parquet.apache.org/documentation/latest/
+
+[2] http://linux.die.net/man/2/posix_fadvise
+
+[3] https://docs.oracle.com/javase/7/docs/api/java/io/InputStream.html
 
 9 Document History
 
