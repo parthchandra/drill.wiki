@@ -2,7 +2,8 @@
 # 1 Motivation
 In performance benchmarking of Drill, queries on Parquet [1] files that are disk bound appear to perform less well than expected when compared with other engines that read from Parquet files. Drill appears to perform slower, especially in the Parquet reader. In particular the Parquet reader sometimes  pulls in data from the file system slower than it can be read from the file system.
 
-The aim of this improvement is to optimize the performance of the Parquet reader so that the reader is gated on the speed at which data can be read from the  file system. This also addresses the issue highlighted in DRILL-??
+The aim of this improvement is to optimize the performance of the Parquet reader so that the reader is gated on the speed at which data can be read from the  file system. This also addresses the issue highlighted in [DRILL-4800](https://issues.apache.org/jira/browse/DRILL-4800)
+
 # 2 Requirements
 The main requirement of this improvement is to get the performance of Drill’s vectorized parquet reader to be at least as fast as other applications that read from Parquet files. While Drill’s parquet reader is among the fastest implementations in Java, it may lag behind other implementations e.g the parquet-cpp reader.
 
