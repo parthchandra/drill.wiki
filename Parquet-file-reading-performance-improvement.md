@@ -188,7 +188,7 @@ The design of Parallelized Column Reader (section 5.1.4) may need more detail.  
 
 Date | Author | Version | Description
 ---- | -----  | ------- | ----------
-2016-07-17 | Parth S. Chandra | 0.1 | Initial Draft
+2016-07-17 | Parth S. Chandra, Kunal Khatua | 0.1 | Initial Draft
 
 
 
