@@ -48,7 +48,9 @@ The common method to reduce the number of disk accesses is to wrap an `InputStre
 This improvement proposes to add a similar buffering capability that supports reading directly into a `DrillBuf` and also allows for a configurable buffer size.
 ###4.1.2 File System Read Ahead
 A second strategy is to provide hints to the file system that the `InputStream` is going to read a specific range of data.  The Posix `fadvise` [2] call is implemented by some underlying implementations of HDFS and when available this call can provide the file system with a hint to read ahead and cache as much as it can. This call has no effect on the semantics of the program itself, but will improve performance when available. This improvement intends to set the advice parameter to `SEQUENTIAL`.
-This call will be made optional. For underlying implementations that do not have support for `fadvise`, no call will be made. The call is made optional for another reason. Future improvements that push down filtering to the page level will essentially skip pages that do not need to be read and in that case the file system should not read ahead unnecessarily. In that case, no fdavise call will be made.
+This call will be made optional. For underlying implementations that do not have support for `fadvise`, no call will be made. The call is made optional for another reason. Future improvements that push down filtering to the page level will essentially skip pages that do not need to be read and in that case the file system should not read ahead unnecessarily (the same holds true for `limit 0` queries).  In that case, no `fdavise` call will be made. The default will be with `fadvise` turned off.
+
+
 ##4.2 Pipelining
 The existing ParquetRecordReader reads all the columns for a file in a single thread, reading a page from a column at a time.
 
@@ -147,15 +149,19 @@ The number of threads created as part of a query’s execution increases and wit
 A second consideration is that the `BufferedInputStream` implementation will allocate an internal buffer to read and buffer data into. Based on experiments described in section 3, it would appear that 8 MB is good size for this buffer. However a large number of columns (say 300), can result in a large amount of memory (2.34 GB in this case) being pre-allocated. This could potentially lead to out-of-memory in conditions of high concurrency.
 ##5.7 Options and metrics
 ###5.7.1 Configurable Options
-The following options need to be made configurable for the Parquet Record reader.
-
-* Parquet scan thread pool size - This limits the size of the thread pool used by a single ParquetRecordReader.
-* Parquet scan buffering block size - This sets the default size of the read buffer.
+The following options need to be made configurable for the Parquet Record reader -
+  * Scan Thread Pool Size - A global thread pool for use by the scan operation. Page reader will use this. Default size will be 2 x number of cores.
+  * Scan Decode Thread Pool Size - A global thread pool for use by the scan decode operation. Column Reader will use this. Default size will be 2 x number of cores.
+  * Parquet Scan Buffering Block Size - This sets the default size of the read buffer.
+  * Parquet Scan Enable Async Read - Turns on the asynchronous read feature for the Parquet scan. If false, the Parquet reader will revert to the old synchronous read method. The feature will be on by default.
+  * Parquet Scan enable fadvise - Turns on the fadvise hint to the file reader. Off by default.  
 
 ###5.7.2 Metrics
 
-* Parquet scan PageReader Wait Time - The total amount of time the PageReader was waiting to get data from an async read
-* More TBD
+ * Parquet scan PageReader Wait Time - The total amount of time the PageReader was waiting to get data from an async read
+ * Parquet Scan decode time - Time spent in decoding the data per minor fragment.
+ * Parquet Scan decompress time - Time spent in decompressing the data. This is the total time spent across all columns per minor fragment.
+
 
 ##5.8 Testing implications
 Asynchronous reading of page data can have issues if dictionary data is not read fully before data pages are read and decoded. Functional tests should be run for all Parquet data types especially dictionary encoded types and files with pages that are a mix of dictionary encoded and non-dictionary encoded.
@@ -175,6 +181,7 @@ The biggest limitation is that in the pipeline, decompressing data has to be don
 7. Add unit tests
 #7 Open items
 The design of Parallelized Column Reader (section 5.1.4) may need more detail.  Any additional metrics that need to be tracked need to be added.
+The Operator stats implementation is not designed for multiple threads of a minor fragment. This needs to be improved.
 
 #8 References
 
@@ -189,6 +196,8 @@ The design of Parallelized Column Reader (section 5.1.4) may need more detail.  
 Date | Author | Version | Description
 ---- | -----  | ------- | ----------
 2016-07-17 | Parth S. Chandra, Kunal Khatua | 0.1 | Initial Draft
+2016-08-05 | Parth S. Chandra | 1.0 |Included feedback. Added additional metrics and configurable parameters
+
 
 
 
