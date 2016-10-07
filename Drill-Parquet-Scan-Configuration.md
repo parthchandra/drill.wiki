@@ -13,13 +13,13 @@ DRILL-4800 introduces a few configuration parameters, that can be overridden in 
 | Configuration Option | Description |
 | ----------| ------------|
 |drill.exec.scan.threadpool_size | The size of the thread pool used for reading data for disk. Currently used only by the Parquet reader. This number should ideally be a small multiple of the number of disks on the node. The minimum value is 8. |
-|drill.exec.scan.decode_threadpool_size | The size of the thread pool used for decoding Parquet data. The minimum value is the number of processor cores on the node. |
+|drill.exec.scan.decode_threadpool_size | The size of the thread pool used for decoding Parquet data. The minimum value is half the number of processor cores on the node. |
 
 The following are the defaults for these configuration options :
 ```
   drill.exec.scan: {
     threadpool_size: 8,
-    decode_threadpool_size: 4
+    decode_threadpool_size: <(num_cores+1)/2>
   }
 ```
 
@@ -33,7 +33,7 @@ The pipelining of the scan operator is very sensitive the scan thread pool size 
 | store.parquet.reader.pagereader.bufferedread  | Enable buffered page reading. Can improve disk scan speeds by buffering data but increases memory usage. This option may be less useful when the number of columns increases. | BOOLEAN  | true |
 | store.parquet.reader.pagereader.buffersize    | The size of the buffer (in bytes) to use if bufferedread is true. Has no effect otherwise. The default is | LONG     | 4194304  |
 | store.parquet.reader.pagereader.usefadvise    | If the file system supports it, the Parquet file reader will issue an fadvise call to enable file server side sequential reading and caching. Since many HDFS implementations do not support this and because this may have no effect in conditions of high concurrency the option is set to false. Useful for benchmarks and for performance critical queries. | BOOLEAN  | false |
-| store.parquet.reader.columnreader.async       | Turn on parallel decoding of column data from Parquet to the in memory format. This increases CPU usage and is most useful for compressed fixed width data. With increasing concurrency, this option may cause queries to run slower and should be turned on only for performance critical queries. | BOOLEAN  | false |
+| store.parquet.reader.columnreader.async       | Turn on parallel decoding of column data from Parquet to the in memory format. This increases CPU usage and is most useful for compressed fixed width data. With increasing concurrency, this option may cause queries to run slower and should be turned on only for performance critical queries. | BOOLEAN  | true |
 
 
 # Operator metrics
