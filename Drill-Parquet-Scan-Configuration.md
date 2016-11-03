@@ -33,7 +33,7 @@ The pipelining of the scan operator is very sensitive the scan thread pool size 
 | store.parquet.reader.pagereader.bufferedread  | Enable buffered page reading. Can improve disk scan speeds by buffering data but increases memory usage. This option may be less useful when the number of columns increases. | BOOLEAN  | true |
 | store.parquet.reader.pagereader.buffersize    | The size of the buffer (in bytes) to use if bufferedread is true. Has no effect otherwise. The default is | LONG     | 4194304  |
 | store.parquet.reader.pagereader.usefadvise    | If the file system supports it, the Parquet file reader will issue an fadvise call to enable file server side sequential reading and caching. Since many HDFS implementations do not support this and because this may have no effect in conditions of high concurrency the option is set to false. Useful for benchmarks and for performance critical queries. | BOOLEAN  | false |
-| store.parquet.reader.columnreader.async       | Turn on parallel decoding of column data from Parquet to the in memory format. This increases CPU usage and is most useful for compressed fixed width data. With increasing concurrency, this option may cause queries to run slower and should be turned on only for performance critical queries. | BOOLEAN  | true |
+| store.parquet.reader.columnreader.async       | Turn on parallel decoding of column data from Parquet to the in memory format. This increases CPU usage and is most useful for compressed fixed width data. With increasing concurrency, this option may cause queries to run slower and should be turned on only for performance critical queries. | BOOLEAN  | false |
 
 
 # Operator metrics
