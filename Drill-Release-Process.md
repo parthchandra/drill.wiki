@@ -1,7 +1,8 @@
 # Release process
+(Based on Venki's original https://gist.github.com/vkorukanti/5abb6b04ee643a36304d)
 
-1. Setup 
-    1. GPG -  You will need a GPG key set up. This key is needed for signing the release.
+## 1. Setup
+###    1. GPG -  You will need a GPG key set up. This key is needed for signing the release.
         1.    Read this : http://www.apache.org/dev/release-signing.html
         1.    Install the gpg2 package
         1.    [OPTIONAL} Install the GUI - https://gpgtools.org/
@@ -15,7 +16,7 @@
                  The name should be the same as the one used for creating the GPG key. You can use double quotes around the name.
         1.    Have another committer sign your key (and add to the trust chain)
 
-    1. Setting up LDAP credentials
+###    1. Setting up LDAP credentials
         1. Go to http://id.apache.org and login using your apache login, password.  (note that these may be different from your Github login)
         1. Scroll to the bottom to the 'SSH Key' entry and add the SSH key from your  ~/.ssh/id_rsa.pub file.   If you don't have the SSH key,  you should generate it by running ssh-keygen .
         1. Note that you can add more than 1 SSH key corresponding to multiple machines
@@ -23,10 +24,10 @@
         1. Verify that you can do an sftp to the apache server by running the following: 
          ` sftp <username>@home.apache.org ` 
 
-    1. SVN 
+###    1. SVN 
        You also need access to Apache SVN. (You need to be a PMC member for this). 
  
-    1. Setup Maven 
+###    1. Setup Maven 
         1. Apache's Maven repository access is documented here 
             http://www.apache.org/dev/publishing-maven-artifacts.html 
             http://www.apache.org/dev/publishing-maven-artifacts.html#dev-env 
@@ -38,66 +39,66 @@
         1. The encrypted master password should be added to ~/.m2/security-settings.xml 
         1. Note that there are 2 variations:  --encrypt-master-password  and --encrypt-password  
 
-1. Manual Release process 
+## 1. Manual Release process 
 
-    1. Setup GPG Password env variable 
+###    1. Setup GPG Password env variable 
        read -s GPG_PASSPHRASE
 
-    1. clean up old release directory and clone a new drill repository 
+###    1. clean up old release directory and clone a new drill repository 
 	cd ~/src/release && \
 	rm -rf drill/ && \
 	git clone https://github.com/apache/drill.git && \
 	cd drill
 
-    1. checkout the current release 
+###    1. checkout the current release 
 
 	git checkout <git commit>
 
-    1. start by ensuring a complete build runs to completion successfully
+###    1. start by ensuring a complete build runs to completion successfully
 
 	mvn install
 
-    1. clear any release history
+###    1. clear any release history
 
 	MAVEN_OPTS=-Xmx2g
 	mvn release:clean -Papache-release -DpushChanges=false -DskipTests
 
-    1. do the release preparation
+###    1. do the release preparation
 
 	MAVEN_OPTS='-Xmx4g -XX:MaxPermSize=512m' 
 	mvn -X release:prepare -Papache-release -DpushChanges=false -DskipTests -Darguments="-Dgpg.passphrase=${GPG_PASSPHRASE}  -DskipTests=true -Dmaven.javadoc.skip=false" -DreleaseVersion=1.4.0 -DdevelopmentVersion=1.5.0-SNAPSHOT -Dtag=drill-1.4.0
 make sure to change Drill version to the proper one
 
-    1. push the new tag to your personal github repository
+###    1. push the new tag to your personal github repository
 You should see 2 new commits on top of the branch and a new `drill-1.4.0` tag
 
 	git push your_repo drill-1.4.0 
 
-    1. perform the release but do the commits to personal repo 
+###    1. perform the release but do the commits to personal repo 
 Since Apache doesn't allow rollbacks on master if mistakes are made
 
 	MAVEN_OPTS='-Xmx4g -XX:MaxPermSize=512m' 
 	mvn release:perform -DconnectionUrl=scm:git:git@github.com:vkorukanti/drill.git -DskipTests -Darguments="-Dgpg.passphrase=${GPG_PASSPHRASE} -DskipTests=true -DconnectionUrl=scm:git:git@github.com:vkorukanti/drill.git"
 
-    1. deploy the release commit
+###    1. deploy the release commit
 
 	git checkout <actual release commit>
 	MAVEN_OPTS='-Xmx4g -XX:MaxPermSize=512m' 
 	mvn deploy -Papache-release -DskipTests -Dgpg.passphrase=${GPG_PASSPHRASE}
 
-    1. copy release files to a local release staging directory
+###    1. copy release files to a local release staging directory
 
 	cp ~/src/release/drill/target/apache-drill-1.4.0-src.tar.gz* ~/release/1.4.0-rc0/ && \
 	cp ~/src/release/drill//target/apache-drill-1.4.0.zip* ~/release/1.4.0-rc0/ \
 	cp ~/src/release/drill/distribution/target/apache-drill-1.4.0.tar.gz* ~/release/1.4.0-rc0/ \
 	
-    1. check if the artifacts are signed properly
+###    1. check if the artifacts are signed properly
 
-    1. copy release files to a directory on people.apache.org (or the new home.apache.org) for voting
+###    1. copy release files to a directory on people.apache.org (or the new home.apache.org) for voting
 
 	scp ~/release/1.4.0-rc0/* venki@people.apache.org:~/public_html/apache-drill-1.4.0.rc0
 
-1. Automated release
+## 1. Automated release
  
     Helper Scripts to automate the Release process 
  
@@ -109,25 +110,25 @@ Since Apache doesn't allow rollbacks on master if mistakes are made
 
     The release script will push the maven artifacts to the maven staging repo.
 
-1. Publish release candidate and vote
-    1. go to the Apache maven [staging repo](https://repository.apache.org/) and close the new jar release
+## 1. Publish release candidate and vote
+###    1. go to the Apache maven [staging repo](https://repository.apache.org/) and close the new jar release
 
        This step is done in the Maven gui. 
 
-    1. start vote process and complete a successful vote
+###    1. start vote process and complete a successful vote
 
        If the vote passes, 'promote' the repo (which pushes the artifacts to maven central) 
        If the vote fails, 'drop' the repo from the staging repo.
  
        The close, promote and drop steps are performed manually in the gui at repository.apache.org
 
-1. Failed Vote
+## 1. Failed Vote
 
     If the release vote fails, you need to do some cleanup [(see below)](#release-cleanup) before starting another release candidate
 
-1. Successful Vote
+## 1. Successful Vote
 
-    1. add the release to dist.apache.org 
+###    1. add the release to dist.apache.org 
        and delete old version--keeping two most recent. This can only done by a PMC member
 
 	svn co https://dist.apache.org/repos/dist/release/drill ~/src/release/drill-dist
@@ -146,7 +147,7 @@ Since Apache doesn't allow rollbacks on master if mistakes are made
 
     1. Update release date in Apache JIRA
 
-1. Post release
+## 1. Post release
     1. “What’s New” for the new release
     1. Update Apache JIRA and add release date for this release. Add new release tag if not already there
     1. Announce on dev list
