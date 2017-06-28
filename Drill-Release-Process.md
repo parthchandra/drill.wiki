@@ -143,6 +143,7 @@
             cp -r ~/release/1.4.0-rc0 1.4.0
             svn add 1.4.0
             svn commit --message "Upload Apache Drill 1.4.0 release."
+            svn delete 1.2.0
 
     1. go to Apache Maven Repo and promote release to production 
 
@@ -153,6 +154,8 @@
     1. create branch for this release and update drill version in master 
 
     1. Update release date in Apache JIRA 
+
+    1. A PMC member needs to update the release date for new release here: https://reporter.apache.org/addrelease.html?drill
 
  1. ## Post release 
 
