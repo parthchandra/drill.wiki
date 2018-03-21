@@ -168,9 +168,10 @@
 
 ---
 ## <a name="release-cleanup"></a>release cleanup
-### go to the Apache maven staging repo and drop the jar release
 
-###delete the tag locally and remotely
+1. go to the Apache maven staging repo and drop the jar release
+
+1. delete the tag locally and remotely
 
 	git tag -d drill-1.4.0
 	git push your_repo :refs/tags/drill-1.4.0
