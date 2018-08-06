@@ -124,11 +124,14 @@
 
     1. ### start vote process and complete a successful vote
 
-       If the vote passes, 'promote' the repo (which pushes the artifacts to maven central) 
+       If the vote passes, 'release' the repo (which pushes the artifacts to maven central) 
 
        If the vote fails, 'drop' the repo from the staging repo. 
  
-       The close, promote and drop steps are performed manually in the gui at repository.apache.org 
+       The close, release and drop steps are performed manually in the gui at repository.apache.org 
+       
+       see: [Releasing the deployment](https://central.sonatype.org/pages/releasing-the-deployment.html)
+
 
  1. ## Failed Vote 
 
