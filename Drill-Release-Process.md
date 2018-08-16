@@ -168,6 +168,8 @@
 
     1. Announce on dev list 
 
+    1. Send announcement to announce@apache.org (see this post for a template: https://lists.apache.org/thread.html/114bda98f7481eaf20a1738e1d31627ca30fbd466c387f73dda42812@%3Cuser.hive.apache.org%3E )
+
 
 ---
 ## <a name="release-cleanup"></a>release cleanup
